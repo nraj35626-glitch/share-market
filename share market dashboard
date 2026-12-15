@@ -1,46 +1,164 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NSE Stock Watchlist & P&L Calculator</title>
+
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f4f6f9; color: #1f2937; margin: 0; padding: 24px; }
-    .container { max-width: 900px; margin: 0 auto; }
-    h1 { font-size: 1.5rem; margin-bottom: 16px; }
-    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
-    .controls { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-    input, select, button { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; }
-    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 500; }
-    button:hover { background: #1d4ed8; }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
-    th { background: #f9fafb; font-size: 0.85rem; text-transform: uppercase; color: #6b7280; }
-    .up { color: #16a34a; font-weight: 600; }
-    .down { color: #dc2626; font-weight: 600; }
-    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
-    .result-box { margin-top: 14px; font-weight: 600; font-size: 1.05rem; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, sans-serif;
+    }
+
+    body {
+      background: #f4f6f9;
+      color: #1f2937;
+      margin: 0;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    input, select, button {
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      background: #f9fafb;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+
+    .up {
+      color: #16a34a;
+      font-weight: 600;
+    }
+
+    .down {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .calc-grid input {
+      width: 100%;
+    }
+
+    .result-box {
+      margin-top: 14px;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .card {
+        padding: 12px;
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 500px;
+      }
+    }
   </style>
 </head>
+
 <body>
+
   <div class="container">
+
     <h1>📈 NSE Market Watchlist (Sample Data)</h1>
 
-    <!-- Watchlist Section -->
+    <!-- Stock Watchlist -->
+
     <div class="card">
+
       <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search symbol (e.g., TCS)..." onkeyup="renderTable()" />
+
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search symbol (e.g., TCS)"
+          oninput="renderTable()"
+        >
+
         <select id="sectorFilter" onchange="renderTable()">
           <option value="ALL">All Sectors</option>
           <option value="IT">IT</option>
           <option value="Banking">Banking</option>
           <option value="Energy">Energy</option>
         </select>
-        <button onclick="simulateTick()">Simulate Live Tick</button>
+
+        <button onclick="simulateTick()">
+          Simulate Live Tick
+        </button>
+
       </div>
 
       <table>
+
         <thead>
           <tr>
             <th>Symbol</th>
@@ -49,35 +167,58 @@
             <th>Change (%)</th>
           </tr>
         </thead>
+
         <tbody id="stockTable"></tbody>
+
       </table>
+
     </div>
 
-    <!-- Profit/Loss Calculator Section -->
+    <!-- Profit / Loss Calculator -->
+
     <div class="card">
-      <h2 style="font-size: 1.15rem; margin-top: 0;">Trade Profit / Loss Calculator</h2>
+
+      <h2 style="font-size:1.15rem; margin-top:0;">
+        Trade Profit / Loss Calculator
+      </h2>
+
       <div class="calc-grid">
+
         <div>
-          <label>Buy Price (₹)</label><br />
-          <input type="number" id="buyPrice" value="1250" style="width:100%" />
+          <label>Buy Price (₹)</label>
+          <input type="number" id="buyPrice" value="1250" min="0" step="0.01">
         </div>
+
         <div>
-          <label>Sell / Current Price (₹)</label><br />
-          <input type="number" id="sellPrice" value="1340" style="width:100%" />
+          <label>Sell / Current Price (₹)</label>
+          <input type="number" id="sellPrice" value="1340" min="0" step="0.01">
         </div>
+
         <div>
-          <label>Quantity</label><br />
-          <input type="number" id="qty" value="25" style="width:100%" />
+          <label>Quantity</label>
+          <input type="number" id="qty" value="25" min="1" step="1">
         </div>
+
         <div>
-          <button onclick="calculatePnL()" style="width:100%">Calculate P&L</button>
+          <button onclick="calculatePnL()" style="width:100%">
+            Calculate P&L
+          </button>
         </div>
+
       </div>
-      <div class="result-box" id="pnlResult">Net P&L: +₹2,250.00 (+7.20%)</div>
+
+      <div class="result-box" id="pnlResult">
+        Net P&L: +₹2,250.00 (+7.20%)
+      </div>
+
     </div>
+
   </div>
 
   <script>
+
+    // Sample NSE Stock Data
+
     const stocks = [
       { symbol: "RELIANCE", sector: "Energy", price: 1320.50, change: 1.45 },
       { symbol: "TCS", sector: "IT", price: 4110.00, change: -0.62 },
@@ -86,51 +227,115 @@
       { symbol: "ICICIBANK", sector: "Banking", price: 1295.40, change: -0.35 }
     ];
 
+    // Display Stock Table
+
     function renderTable() {
+
       const query = document.getElementById("searchInput").value.toUpperCase();
+
       const sector = document.getElementById("sectorFilter").value;
+
       const tbody = document.getElementById("stockTable");
+
       tbody.innerHTML = "";
 
-      stocks
-        .filter(s => s.symbol.includes(query) && (sector === "ALL" || s.sector === sector))
-        .forEach(stock => {
-          const isUp = stock.change >= 0;
-          const row = `
-            <tr>
-              <td><strong>${stock.symbol}</strong></td>
-              <td>${stock.sector}</td>
-              <td>₹${stock.price.toFixed(2)}</td>
-              <td class="${isUp ? 'up' : 'down'}">${isUp ? '+' : ''}${stock.change.toFixed(2)}%</td>
-            </tr>
-          `;
-          tbody.innerHTML += row;
-        });
+      const filteredStocks = stocks.filter(stock =>
+        stock.symbol.includes(query) &&
+        (sector === "ALL" || stock.sector === sector)
+      );
+
+      filteredStocks.forEach(stock => {
+
+        const isUp = stock.change >= 0;
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+          <td><strong>${stock.symbol}</strong></td>
+          <td>${stock.sector}</td>
+          <td>₹${stock.price.toFixed(2)}</td>
+          <td class="${isUp ? 'up' : 'down'}">
+            ${isUp ? '+' : ''}${stock.change.toFixed(2)}%
+          </td>
+        `;
+
+        tbody.appendChild(row);
+
+      });
+
+      if (filteredStocks.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4">No stocks found.</td>
+          </tr>
+        `;
+      }
+
     }
+
+    // Simulate Stock Price Changes
 
     function simulateTick() {
-      stocks.forEach(s => {
-        const delta = (Math.random() - 0.48) * 1.2; // slight random price move
-        s.price = Math.max(10, s.price * (1 + delta / 100));
-        s.change += delta;
+
+      stocks.forEach(stock => {
+
+        const delta = (Math.random() - 0.48) * 1.2;
+
+        stock.price = Math.max(
+          10,
+          stock.price * (1 + delta / 100)
+        );
+
+        stock.change += delta;
+
       });
+
       renderTable();
+
     }
 
-    function caalculation outputPnL() {
-      const buy = parseFloat(document.getElementById("buyPrice").value) || 0;
-      const sell = parseFloat(document.getElementById("sellPrice").value) || 0;
-      const qty = parseInt(document.getElementById("qty").value) || 0;
+    // Calculate Profit and Loss
 
-      const diff = (sell - buy) * qty;
-      const pct = buy > 0 ? ((sell - buy) / buy) * 100 : 0;
+    function calculatePnL() {
+
+      const buy = parseFloat(document.getElementById("buyPrice").value);
+
+      const sell = parseFloat(document.getElementById("sellPrice").value);
+
+      const qty = parseInt(document.getElementById("qty").value, 10);
+
       const resEl = document.getElementById("pnlResult");
 
+      if (
+        !Number.isFinite(buy) ||
+        !Number.isFinite(sell) ||
+        !Number.isInteger(qty) ||
+        buy <= 0 ||
+        sell < 0 ||
+        qty <= 0
+      ) {
+        resEl.className = "result-box down";
+        resEl.textContent = "Please enter valid prices and quantity.";
+        return;
+      }
+
+      const diff = (sell - buy) * qty;
+
+      const pct = ((sell - buy) / buy) * 100;
+
       resEl.className = "result-box " + (diff >= 0 ? "up" : "down");
-      resEl.textContent = `Net P&L: ${diff >= 0 ? '+' : ''}₹${diff.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+
+      resEl.textContent =
+        `Net P&L: ${diff >= 0 ? '+' : '-'}₹${Math.abs(diff).toFixed(2)} ` +
+        `(${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)`;
+
     }
 
+    // Initial Display
+
     renderTable();
+
   </script>
+
 </body>
 </html>
